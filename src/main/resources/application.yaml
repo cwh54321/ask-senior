@@ -1,0 +1,41 @@
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQLHOST:localhost}:${MYSQLPORT:3306}/${MYSQLDATABASE:school_ai}?connectionTimeZone=Asia/Seoul
+    username: ${MYSQLUSER:root}
+    password: ${MYSQLPASSWORD:비밀번호}
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+  application:
+    name: rag
+  http:
+    client:
+      connect-timeout: 5s
+      read-timeout: 120s
+  ai:
+    model:
+      chat: google-genai
+      embedding:
+        text: google-genai
+    retry:
+      max-attempts: 1
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          model: gemini-2.5-flash
+          temperature: 0.1
+        embedding:
+          api-key: ${GEMINI_API_KEY}
+          text:
+            model: gemini-embedding-001
+  server:
+    port: ${PORT:8081}
+app:
+  system-prompt: >-
+    너는 학교 안내 도우미다. 고등학생에게 설명하듯 한국어 존댓말 두세 문장으로 답한다.
+    모르는 학교 정보는 지어내지 말고 확인이 필요하다고 말한다.
+  rag:
+    similarity-threshold: 0.50
+    top-k: 3

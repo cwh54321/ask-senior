@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>물어봐, 선배</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    /* 색은 여기서 한 번에 관리함 */
+    :root {
+      --bg: #f4f1ea;        /* 종이 느낌 배경 */
+      --card: #ffffff;
+      --ink: #1f2430;       /* 기본 글자 */
+      --muted: #6b7080;     /* 흐린 글자 */
+      --line: #e3ded3;      /* 테두리 */
+      --navy: #24306b;      /* 메인 색 (교복 남색) */
+      --ai: #eef1ff;        /* AI 답변 배경 */
+      --wait: #fff4d6;      /* 선배 답변 대기 배경 */
+      --wait-ink: #8a5a00;
+      --pick: #ffe36e;      /* 채택 형광펜 */
+      --danger: #c2413a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: Pretendard, -apple-system, 'Malgun Gothic', sans-serif; line-height: 1.6;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 64px; }
+
+    /* 상단 */
+    header { padding: 40px 0 24px; }
+    .logo { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin: 0; color: var(--navy); }
+    .logo span { background: linear-gradient(transparent 60%, var(--pick) 60%); }
+    .tagline { margin: 6px 0 0; color: var(--muted); }
+
+    /* 질문 입력 */
+    .ask {
+      background: var(--card); border: 2px solid var(--navy); border-radius: 18px;
+      padding: 16px; box-shadow: 4px 4px 0 var(--navy);
+    }
+    .ask label { font-weight: 700; display: block; margin-bottom: 8px; }
+    .ask textarea {
+      width: 100%; min-height: 80px; border: 0; resize: vertical; font: inherit;
+      font-size: 17px; outline: none; color: var(--ink); background: transparent;
+    }
+    .ask-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .count { color: var(--muted); font-size: 13px; }
+    button {
+      font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--card); color: var(--ink); padding: 6px 12px;
+    }
+    button:disabled { opacity: .5; cursor: wait; }
+    .primary { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 700; padding: 10px 18px; }
+    #status { min-height: 24px; margin: 12px 4px; color: var(--navy); font-weight: 600; }
+
+    /* 탭 + 검색 */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 24px 0 12px; }
+    .tabs { display: flex; gap: 6px; }
+    .tab { border-radius: 999px; padding: 6px 14px; }
+    .tab[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tab .num { font-weight: 700; margin-left: 4px; }
+    .search { margin-left: auto; display: flex; gap: 6px; }
+    .search input { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); width: 180px; }
+
+    /* 질문 카드 */
+    #questions { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .q-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .q-text { font-size: 18px; font-weight: 700; margin: 0; }
+    .q-text::before { content: 'Q. '; color: var(--navy); }
+    .q-tools { display: flex; gap: 4px; flex-shrink: 0; }
+    .q-tools button { border: 0; color: var(--muted); font-size: 13px; padding: 2px 6px; }
+    .q-tools .del:hover { color: var(--danger); }
+
+    .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin: 10px 0 6px; }
+    .badge.ai { background: var(--navy); color: #fff; }
+    .badge.wait { background: var(--wait); color: var(--wait-ink); border: 1px solid #f0d48a; }
+    .badge.done { background: var(--pick); color: var(--ink); }
+
+    .answer { border-radius: 12px; padding: 12px 14px; white-space: pre-wrap; margin: 0; }
+    .answer.ai { background: var(--ai); }
+    .answer.wait { background: var(--wait); color: var(--wait-ink); }
+
+    details { margin-top: 8px; font-size: 14px; color: var(--muted); }
+    details summary { cursor: pointer; }
+    .source { border-left: 3px solid var(--line); padding: 4px 10px; margin: 6px 0; white-space: pre-wrap; }
+
+    /* 선배 답변(댓글) */
+    .seniors { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 12px; }
+    .seniors h3 { font-size: 14px; margin: 0 0 8px; }
+    .comments { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 8px; }
+    .comment { background: #faf8f3; border-radius: 12px; padding: 10px 12px; }
+    .comment.adopted { background: #fffbe3; outline: 2px solid var(--pick); }
+    .comment-meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+    .comment-meta .pick-label { color: var(--ink); font-weight: 700; }
+    .comment-body { margin: 4px 0 0; white-space: pre-wrap; }
+    .comment-actions { margin-left: auto; display: flex; gap: 4px; }
+    .comment-actions button { font-size: 12px; padding: 2px 8px; }
+    .empty-comments { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
+    .comment-form { display: flex; gap: 6px; }
+    .comment-form input { flex: 1; font: inherit; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); }
+
+    .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+    @media (max-width: 560px) { .search { margin-left: 0; width: 100%; } .search input { flex: 1; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 class="logo">물어봐, <span>선배</span></h1>
+      <p class="tagline">AI가 먼저 답하고, AI가 모르는 건 선배가 답해줘요.</p>
+    </header>
+
+    <form id="question-form" class="ask">
+      <label for="content">학교생활, 뭐든 물어보세요</label>
+      <textarea id="content" maxlength="200" required placeholder="예) 실습실은 몇 시까지 쓸 수 있어요?"></textarea>
+      <div class="ask-bottom">
+        <span class="count"><span id="count">0</span>/200</span>
+        <button id="send" class="primary" type="submit">질문하기</button>
+      </div>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-filter="all" aria-selected="true">전체<span class="num" id="num-all">0</span></button>
+        <button class="tab" role="tab" data-filter="ai" aria-selected="false">AI 답변<span class="num" id="num-ai">0</span></button>
+        <button class="tab" role="tab" data-filter="wait" aria-selected="false">선배 답변 대기<span class="num" id="num-wait">0</span></button>
+      </div>
+      <form id="search-form" class="search">
+        <input id="keyword" placeholder="질문 검색">
+        <button type="submit">검색</button>
+      </form>
+    </div>
+
+    <ul id="questions"></ul>
+  </div>
+  <!-- static 폴더 파일은 Spring이 그대로 내려 줌. 이 파일은 http://localhost:8081/, app.js는 /app.js로 열림 -->
+  <script src="/app.js" defer></script>
+</body>
+</html>
