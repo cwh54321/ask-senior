@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:mysql://${MYSQLHOST:localhost}:${MYSQLPORT:3306}/${MYSQLDATABASE:school_ai}?connectionTimeZone=Asia/Seoul
-    username: ${MYSQLUSER:root}
-    password: ${MYSQLPASSWORD:비밀번호}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/school_ai?connectionTimeZone=Asia/Seoul}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:본인의_root_비밀번호}
   sql:
     init:
       mode: always
@@ -30,8 +30,8 @@ spring:
           api-key: ${GEMINI_API_KEY}
           text:
             model: gemini-embedding-001
-  server:
-    port: ${PORT:8081}
+server:
+  port: ${PORT:8081}
 app:
   system-prompt: >-
     너는 학교 안내 도우미다. 고등학생에게 설명하듯 한국어 존댓말 두세 문장으로 답한다.
